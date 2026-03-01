@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Open World 1000x1000</title>
+<style>
+body { margin:0; overflow:hidden; }
+canvas { display:block; }
+</style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 5000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(200, 300, 200);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+const blockSize = 20;
+const worldSize = 1000;
+const halfWorld = worldSize / 2;
+
+const grassMat = new THREE.MeshLambertMaterial({ color: 0x22aa22 });
+const dirtMat = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+const boxGeo = new THREE.BoxGeometry(blockSize, blockSize, blockSize);
+
+function generateTerrain() {
+  for (let x = -halfWorld; x < halfWorld; x += blockSize) {
+    for (let z = -halfWorld; z < halfWorld; z += blockSize) {
+
+      let height = Math.floor(Math.random() * 4) * blockSize;
+
+      for (let y = 0; y <= height; y += blockSize) {
+        const mat = (y === height) ? grassMat : dirtMat;
+        const cube = new THREE.Mesh(boxGeo, mat);
+        cube.position.set(x, y, z);
+        scene.add(cube);
+      }
+    }
+  }
+}
+
+generateTerrain();
+
+camera.position.set(0, 120, 200);
+
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.code] = true);
+document.addEventListener("keyup", e => keys[e.code] = false);
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  const speed = 3;
+
+  if(keys["KeyW"]) camera.position.z -= speed;
+  if(keys["KeyS"]) camera.position.z += speed;
+  if(keys["KeyA"]) camera.position.x -= speed;
+  if(keys["KeyD"]) camera.position.x += speed;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+window.addEventListener("resize", ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
